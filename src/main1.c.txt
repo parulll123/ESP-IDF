@@ -1,0 +1,43 @@
+#include <stdio.h>
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "dht11.h"
+
+/* =========================================
+   KONFIGURASI GPIO
+   ========================================= */
+#define DHT11_GPIO GPIO_NUM_4
+
+void app_main(void)
+{
+    dht11_data_t sensor;
+
+    /* Inisialisasi sensor */
+    dht11_init(DHT11_GPIO);
+
+    printf("DHT11 Library Test\n");
+
+    while (1)
+    {
+        esp_err_t status = dht11_read(&sensor);
+
+        if (status == ESP_OK)
+        {
+            printf("Humidity    : %d %%\n", sensor.humidity);
+            printf("Temperature : %d C\n", sensor.temperature);
+        }
+        else if (status == ESP_ERR_TIMEOUT)
+        {
+            printf("Error: Timeout komunikasi sensor\n");
+        }
+        else if (status == ESP_FAIL)
+        {
+            printf("Error: Checksum tidak valid\n");
+        }
+
+        printf("-----------------------------\n");
+
+        /* DHT11 minimal 1 detik interval */
+        vTaskDelay(pdMS_TO_TICKS(2000));
+    }
+}
